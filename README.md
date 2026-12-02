@@ -1049,10 +1049,6 @@ module "castai-eks-cluster" {
 
 Evictor can also be configured independently without setting `autoscaler_settings`. Other autoscaler policy fields retain their previous structure.
 
-All optional policy fields of the [`castai_evictor`](https://registry.terraform.io/providers/castai/castai/latest/docs/resources/evictor) resource are supported in `evictor_settings`.
-
-`evictorEnabled` defaults to `false` when `evictor_settings` is null or `enabled` is unset. Set `evictor_settings.enabled = true` to allow evictions. When the evictor is disabled, the module sets `replicaCount = 0`.
-
 ### Field Mapping Reference
 
 | Previous `autoscaler_settings` field | V2 configuration |
@@ -1080,6 +1076,10 @@ If `evictor_settings` is `null` or `enabled` is unset, the module sets `evictorE
 In cast-managed mode, Terraform sets the initial chart values. The CAST AI console owns later chart changes.
 
 In self-managed mode, Terraform manages the chart values and the version.
+
+All optional policy fields of the [`castai_evictor`](https://registry.terraform.io/providers/castai/castai/latest/docs/resources/evictor) resource are supported in `evictor_settings`.
+
+`evictorEnabled` defaults to `false` when `evictor_settings` is null or `enabled` is unset. Set `evictor_settings.enabled = true` to allow evictions. When the evictor is disabled, the module sets `replicaCount = 0`.
 
 # Examples
 
