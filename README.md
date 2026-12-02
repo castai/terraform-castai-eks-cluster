@@ -1049,7 +1049,7 @@ module "castai-eks-cluster" {
 
 Evictor can also be configured independently without setting `autoscaler_settings`. Other autoscaler policy fields retain their previous structure.
 
-All optional policy fields of the [`castai_evictor`](https://registry.terraform.io/providers/castai/castai/latest/docs/resources/evictor) resource are supported in `evictor_settings`, including `pricing_model` (a one-element list).
+All optional policy fields of the [`castai_evictor`](https://registry.terraform.io/providers/castai/castai/latest/docs/resources/evictor) resource are supported in `evictor_settings`.
 
 `evictorEnabled` defaults to `false` when `evictor_settings` is null or `enabled` is unset. Set `evictor_settings.enabled = true` to allow evictions. When the evictor is disabled, the module sets `replicaCount = 0`.
 
@@ -1063,6 +1063,23 @@ All optional policy fields of the [`castai_evictor`](https://registry.terraform.
 | `node_downscaler.empty_nodes.delay_seconds` | `autoscaler_settings.node_downscaler.empty_nodes_delay` as a duration string, for example `"300s"` |
 | `node_downscaler.evictor` | Top-level `evictor_settings`; nested Evictor field names remain unchanged |
 | `node_downscaler.enabled` | No V2 equivalent; configure `empty_nodes_enabled` instead |
+
+Migrating from 19.x.x to 20.x.x
+-------------------------------
+
+The module does not enable the Evictor by default. It cannot require `evictor_settings`, because the input is optional and defaults to `null`. You must make a conscious decision to enable the Evictor:
+
+```hcl
+evictor_settings = {
+  enabled = true
+}
+```
+
+If `evictor_settings` is `null` or `enabled` is unset, the module sets `evictorEnabled = false` and `replicaCount = 0`. The Evictor pod does not run. Existing installs that do not set `evictor_settings.enabled` now run the Evictor with 0 replicas.
+
+In cast-managed mode, Terraform sets the initial chart values. The CAST AI console owns later chart changes.
+
+In self-managed mode, Terraform manages the chart values and the version.
 
 # Examples
 
