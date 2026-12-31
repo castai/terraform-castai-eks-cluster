@@ -194,8 +194,17 @@ resource "castai_node_template" "this" {
 }
 
 resource "castai_node_configuration_default" "this" {
+  count = var.set_default_node_configuration ? 1 : 0
+
   cluster_id       = castai_eks_cluster.my_castai_cluster.id
-  configuration_id = var.default_node_configuration_name != "" ? castai_node_configuration.this[var.default_node_configuration_name].id : var.default_node_configuration
+  configuration_id = (var.default_node_configuration_name == null ? "" : var.default_node_configuration_name) != "" ? castai_node_configuration.this[(var.default_node_configuration_name == null ? "" : var.default_node_configuration_name)].id : (var.default_node_configuration == null ? "" : var.default_node_configuration)
+}
+
+# State migration: castai_node_configuration_default became conditional (set_default_node_configuration).
+# Setting set_default_node_configuration = false destroys any previously created default node configuration.
+moved {
+  from = castai_node_configuration_default.this
+  to   = castai_node_configuration_default.this[0]
 }
 
 resource "castai_workload_scaling_policy" "this" {
